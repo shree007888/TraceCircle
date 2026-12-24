@@ -1,0 +1,5 @@
+image,true_board_code,label_status,notes
+images/motherboard1.jpg,MS-7699,labeled,Board database prototype association; OCR text includes MS 76 99 / M5-7699. Not visually verified by the model.
+images/pcb3_jpg.rf.d6158f4cfef48374cf3becb5681fe8f1.jpg.jpeg,,unlabeled,No board code detected; component sample used for app smoke testing.
+images/pcb3_jpg.rf.1b611bd6be12127392b01a4e46d833e1.jpg.jpeg,,unlabeled,No board code detected; component sample used for app smoke testing.
+images/pcb3_jpg.rf.146eb855903907a361d24333fbedd8fb.jpg.jpeg,,unlabeled,No board code detected; component sample used for app smoke testing.

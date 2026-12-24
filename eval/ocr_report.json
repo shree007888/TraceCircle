@@ -1,0 +1,75 @@
+{
+  "generated_at": "2026-12-24T13:38:54.092066+00:00",
+  "labels_file": "C:\\Users\\lenovo\\OneDrive\\Desktop\\SHREE\\Hackathons\\TraceCircle\\eval\\ocr_labels.csv",
+  "labeled_count": 1,
+  "unlabeled_count": 3,
+  "before": {
+    "evaluated": 1,
+    "correct": 1,
+    "unreadable": 0,
+    "matched_in_db": 1,
+    "top1_accuracy": 1.0,
+    "unreadable_share": 0.0,
+    "matched_in_db_share": 1.0
+  },
+  "after": {
+    "evaluated": 1,
+    "correct": 1,
+    "unreadable": 0,
+    "matched_in_db": 1,
+    "top1_accuracy": 1.0,
+    "unreadable_share": 0.0,
+    "matched_in_db_share": 1.0
+  },
+  "failures": [],
+  "unlabeled": [
+    {
+      "image": "images/pcb3_jpg.rf.d6158f4cfef48374cf3becb5681fe8f1.jpg.jpeg",
+      "label_status": "unlabeled",
+      "true_board_code": "",
+      "predicted_code": "",
+      "predicted_confidence": 0.0,
+      "confirmed": false,
+      "matched_in_db": false,
+      "unreadable": true,
+      "failure_reason": "unlabeled",
+      "method": "none",
+      "ocr_text": "D Cne R Cne Cne Tal-s01 Ed Jt Iuuu Inte 8 cl Eoedndo4d 0i 550 Tos-1* OU Calddidcdr Ju 8 8 Dui Ae 6 ! Cne Tal-s01 Cne Tal-s01",
+      "status": "No board match; OCR text best-matches a part name, which is not a board market price. Reuse value is Not estimated."
+    },
+    {
+      "image": "images/pcb3_jpg.rf.1b611bd6be12127392b01a4e46d833e1.jpg.jpeg",
+      "label_status": "unlabeled",
+      "true_board_code": "",
+      "predicted_code": "",
+      "predicted_confidence": 0.257143,
+      "confirmed": false,
+      "matched_in_db": false,
+      "unreadable": true,
+      "failure_reason": "unlabeled",
+      "method": "none",
+      "ocr_text": "A Onc Qnc Qnc Tal-Sol ur Quv '05\"160044 inte 8 Eeid toxdidoid 01 083 165-101 Ou3 0ediddlds0r ~ Mt Uu\" 3101",
+      "status": "No board match; OCR text best-matches a part name, which is not a board market price. Reuse value is Not estimated."
+    },
+    {
+      "image": "images/pcb3_jpg.rf.146eb855903907a361d24333fbedd8fb.jpg.jpeg",
+      "label_status": "unlabeled",
+      "true_board_code": "",
+      "predicted_code": "",
+      "predicted_confidence": 0.0,
+      "confirmed": false,
+      "matched_in_db": false,
+      "unreadable": true,
+      "failure_reason": "unlabeled",
+      "method": "none",
+      "ocr_text": "3 IVf 3 Q 3 QUU Ad Iuf GUG 013a un Snl 3 Sns 3 QUU Iuf Ja Iurc Uuu Hu Jr",
+      "status": "No board match; OCR text best-matches a part name, which is not a board market price. Reuse value is Not estimated."
+    }
+  ],
+  "notes": [
+    "Before uses the original full+CLAHE OCR, MS\\d{4} regex, and difflib part-name matching.",
+    "After uses multi-variant preprocessing, auto-rotation/tiles fallback, regex candidates, and RapidFuzz board matching.",
+    "Unlabeled rows are excluded from accuracy and shown separately.",
+    "If labeled_count is 0, accuracy metrics are null (Not available), not zero."
+  ]
+}

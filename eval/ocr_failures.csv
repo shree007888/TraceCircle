@@ -1,0 +1,1 @@
+image,label_status,true_board_code,predicted_code,predicted_confidence,confirmed,matched_in_db,unreadable,failure_reason,method,ocr_text,status
