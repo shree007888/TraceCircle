@@ -1,3 +1,5 @@
+tracecircle_yolo.zip
+tracecircle_yolo_export/
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
@@ -120,3 +122,5 @@ datasets/pcb_components/.cache/
 # Local temp files
 temp*.py
 *.tmp
+tracecircle_yolo.zip
+tracecircle_yolo_export
