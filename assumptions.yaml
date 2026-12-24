@@ -1,0 +1,203 @@
+# TraceCircle assumptions — single source of truth
+#
+# All monetary calculations are performed in USD. INR conversion is applied once at
+# display/export time by app.py / build_pdf_report, never inside valuation.
+#
+# Units:
+#   mass_fraction = kg of material per kg of board (dimensionless)
+#   ppm           = mg of material per kg of board (1 ppm = 1e-6 mass fraction)
+#   recovery_rate = fraction of the material mass that is recovered (0..1)
+#   price         = USD per kg of material
+#
+# Every economic value below is an explicit assumption. Where a source/date is unknown,
+# the field is null and source_note contains the exact TODO. Do not replace a null with a
+# fabricated source.
+
+version: 1
+updated_at: "2026-12-24"
+
+currency:
+  code: USD
+  label: US Dollar
+  inr_per_usd:
+    value: 83.0
+    date: null
+    source_url: null
+    source_note: "TODO: look up a dated INR/USD reference rate (e.g. a central bank or market data provider) and record its date and URL. The value 83.0 is the previous app default carried forward without a source."
+  note: "Calculations are in USD; the INR display rate is applied once at the end."
+
+board:
+  weight_kg:
+    low: 0.55
+    base: 0.60
+    high: 0.65
+  unit: kg
+  note: "Assumed typical motherboard mass. TODO: measure the actual board (or a representative sample) and replace these values."
+
+reuse:
+  functional_board_share_of_market_price:
+    low: 0.30
+    base: 0.40
+    high: 0.50
+  unit: fraction_of_market_price
+  note: "Indicative resale share of a working board's market price. TODO: validate with a recycler/market data source and record a date."
+  price_source: "motherboard_database.csv:price_usd on board records only. Part prices in motherboard_parts.csv are not board market prices and must not be used for reuse value."
+
+processing:
+  cost_usd_per_kg:
+    low: 1.50
+    base: 1.80
+    high: 2.10
+  unit: USD/kg
+  date: null
+  source_url: null
+  source_note: "TODO: look up a dated collection, transport and processing/recycling cost per kg and record the source URL and date."
+  note: "Indicative processing cost. Provisional; not measured."
+
+metals:
+  - key: copper
+    name: Copper (PCB traces / planes)
+    concentration:
+      units: mass_fraction
+      low: 0.12
+      base: 0.14
+      high: 0.16
+    recovery_rate:
+      low: 0.90
+      base: 0.95
+      high: 0.98
+    price:
+      usd_per_kg: 9.00
+      date: null
+      source_url: null
+      source_note: "TODO: look up a dated copper scrap price and record the source URL and date."
+    plausible_price_per_g:
+      min: 0.001
+      max: 0.10
+    note: "Provisional composition and price; not measured. The low/base/high range is an assumption around the previous 0.14 base value."
+
+  - key: aluminum
+    name: Aluminum (heatsinks / shielding)
+    concentration:
+      units: mass_fraction
+      low: 0.03
+      base: 0.04
+      high: 0.05
+    recovery_rate:
+      low: 0.85
+      base: 0.90
+      high: 0.95
+    price:
+      usd_per_kg: 2.30
+      date: null
+      source_url: null
+      source_note: "TODO: look up a dated aluminum scrap price and record the source URL and date."
+    plausible_price_per_g:
+      min: 0.0005
+      max: 0.02
+    note: "Provisional composition and price; not measured. Range around the previous 0.04 base value."
+
+  - key: steel
+    name: Steel (screws, brackets, slot reinforcements)
+    concentration:
+      units: mass_fraction
+      low: 0.05
+      base: 0.06
+      high: 0.07
+    recovery_rate:
+      low: 0.85
+      base: 0.90
+      high: 0.95
+    price:
+      usd_per_kg: 0.60
+      date: null
+      source_url: null
+      source_note: "TODO: look up a dated steel/scrap price and record the source URL and date."
+    plausible_price_per_g:
+      min: 0.0001
+      max: 0.02
+    note: "Provisional composition and price; not measured. Range around the previous 0.06 base value."
+
+  - key: gold
+    name: Gold (plating, connector fingers)
+    concentration:
+      units: ppm
+      low: 30
+      base: 40
+      high: 50
+    recovery_rate:
+      low: 0.75
+      base: 0.85
+      high: 0.95
+    price:
+      usd_per_kg: 66000.00
+      date: null
+      source_url: null
+      source_note: "TODO: look up a dated gold spot/refiner price and record the source URL and date. The existing provisional value is 66,000 USD/kg (66 USD/g)."
+    plausible_price_per_g:
+      min: 1.0
+      max: 500.0
+    note: "Base 40 ppm. The old 0.0004 mass fraction (400 ppm) is rejected: it produced the USD 15.84 artifact. The old UI also mixed a per-kg price into a per-gram field."
+
+  - key: silver
+    name: Silver (solder, plating)
+    concentration:
+      units: mass_fraction
+      low: 0.0010
+      base: 0.0012
+      high: 0.0014
+    recovery_rate:
+      low: 0.85
+      base: 0.90
+      high: 0.95
+    price:
+      usd_per_kg: 880.00
+      date: null
+      source_url: null
+      source_note: "TODO: look up a dated silver price and record the source URL and date."
+    plausible_price_per_g:
+      min: 0.1
+      max: 5.0
+    note: "Provisional composition and price; not measured. Range around the previous 0.0012 base value."
+
+  - key: other
+    name: Other / trace metals
+    concentration:
+      units: mass_fraction
+      low: 0.004
+      base: 0.005
+      high: 0.006
+    recovery_rate:
+      low: 0.60
+      base: 0.70
+      high: 0.80
+    price:
+      usd_per_kg: 4.00
+      date: null
+      source_url: null
+      source_note: "TODO: look up a dated blended/other metals price and record the source URL and date."
+    plausible_price_per_g:
+      min: 0.0005
+      max: 0.05
+    note: "Provisional composition and price; not measured. Range around the previous 0.005 base value."
+
+parameters:
+  matching:
+    strong_threshold: 0.72
+    moderate_threshold: 0.50
+    max_candidates: 3
+  dominance_threshold: 0.80
+  ocr:
+    max_dimension: 1600
+    min_confidence: 0.50
+    rotations: [0, 90, 180, 270]
+    max_preprocessing_variants: 6
+  upload:
+    max_mb: 10
+  recommendation:
+    high_price_usd: 150
+    moderate_price_usd: 70
+  detection:
+    confidence: 0.25
+    low_confidence_score: 0.50
+    policy_file: models/class_policy.yaml
