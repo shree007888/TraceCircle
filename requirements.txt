@@ -10,7 +10,14 @@ pandas==3.1.2
 
 # OCR (EasyOCR pulls torch/torchvision as transitive dependencies)
 easyocr==1.7.2
+rapidfuzz==4.0.1
 Pillow==13.0.0
 
 # Charts
 plotly==7.2.0
+
+# AI component detection
+ultralytics==8.4.264
+
+# PDF recovery reports
+reportlab==5.2.0
