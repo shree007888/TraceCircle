@@ -463,3 +463,1018 @@ header[data-testid="stHeader"] {
     flex: 1 1 100% !important;
   }
 }
+
+/* =========================================================
+   TRACECIRCLE — PROFESSIONAL UI REFINEMENT
+   Additive overrides: original styles remain preserved.
+   ========================================================= */
+
+:root {
+    --tc-primary: #16845d;
+    --tc-primary-dark: #106b4b;
+    --tc-ink: #172b3a;
+    --tc-muted: #687987;
+    --tc-border: #e5ebef;
+    --tc-surface: #ffffff;
+    --tc-background: #f5f8fa;
+}
+
+/* Main application canvas */
+.stApp {
+    background: var(--tc-background);
+    color: var(--tc-ink);
+}
+
+.block-container {
+    max-width: 1320px;
+    padding-top: 2rem;
+    padding-bottom: 2.5rem;
+}
+
+/* Typography */
+html, body, [class*="css"] {
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+h1, h2, h3 {
+    color: var(--tc-ink);
+    letter-spacing: -0.035em;
+}
+
+h1 {
+    font-weight: 780;
+    line-height: 1.12;
+}
+
+h2 {
+    font-weight: 730;
+}
+
+h3 {
+    font-weight: 680;
+}
+
+/* Sidebar refinement */
+section[data-testid="stSidebar"] {
+    background: #102438;
+    border-right: 1px solid rgba(255,255,255,0.07);
+}
+
+section[data-testid="stSidebar"] > div {
+    padding-top: 1.5rem;
+}
+
+section[data-testid="stSidebar"] * {
+    color: #eaf2f5;
+}
+
+section[data-testid="stSidebar"] [data-testid="stRadio"] label {
+    border-radius: 10px;
+    padding: 0.45rem 0.65rem;
+    transition: background 160ms ease;
+}
+
+section[data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
+    background: rgba(255,255,255,0.09);
+}
+
+/* Content cards and containers */
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    border-color: var(--tc-border);
+    border-radius: 16px;
+}
+
+div[data-testid="stMetric"] {
+    background: var(--tc-surface);
+    border: 1px solid var(--tc-border);
+    border-radius: 14px;
+    padding: 1rem 1.1rem;
+    box-shadow: 0 3px 12px rgba(22, 45, 60, 0.035);
+}
+
+div[data-testid="stMetricLabel"] {
+    color: var(--tc-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+div[data-testid="stMetricValue"] {
+    color: var(--tc-ink);
+    font-weight: 760;
+    letter-spacing: -0.035em;
+}
+
+/* Buttons */
+.stButton > button,
+.stDownloadButton > button {
+    border-radius: 10px;
+    min-height: 42px;
+    font-weight: 650;
+    transition: all 160ms ease;
+}
+
+.stButton > button[kind="primary"] {
+    background: var(--tc-primary);
+    border-color: var(--tc-primary);
+    color: white;
+}
+
+.stButton > button[kind="primary"]:hover {
+    background: var(--tc-primary-dark);
+    border-color: var(--tc-primary-dark);
+    box-shadow: 0 5px 14px rgba(22,132,93,0.18);
+    transform: translateY(-1px);
+}
+
+/* Upload area */
+[data-testid="stFileUploader"] {
+    background: #ffffff;
+    border: 1.5px dashed #b9d4c9;
+    border-radius: 15px;
+    padding: 0.7rem;
+    transition: border-color 160ms ease, background 160ms ease;
+}
+
+[data-testid="stFileUploader"]:hover {
+    border-color: var(--tc-primary);
+    background: #fbfefc;
+}
+
+/* Form controls */
+.stTextInput input,
+.stNumberInput input,
+.stSelectbox [data-baseweb="select"],
+.stTextArea textarea {
+    border-radius: 9px;
+}
+
+.stTextInput input:focus,
+.stNumberInput input:focus,
+.stTextArea textarea:focus {
+    border-color: var(--tc-primary);
+    box-shadow: 0 0 0 1px var(--tc-primary);
+}
+
+/* Data tables */
+[data-testid="stDataFrame"],
+[data-testid="stTable"] {
+    border: 1px solid var(--tc-border);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* Expanders */
+[data-testid="stExpander"] {
+    border: 1px solid var(--tc-border);
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+[data-testid="stExpander"] summary {
+    font-weight: 620;
+}
+
+/* Alerts and status messages */
+[data-testid="stAlert"] {
+    border-radius: 12px;
+}
+
+/* Images */
+[data-testid="stImage"] img {
+    border-radius: 12px;
+}
+
+/* Horizontal separators */
+hr {
+    border-color: var(--tc-border);
+    opacity: 0.8;
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+/* Footer spacing on pages where a footer is still used */
+footer {
+    visibility: hidden;
+}
+
+/* Responsive layout */
+@media (max-width: 900px) {
+    .block-container {
+        padding-left: 1.2rem;
+        padding-right: 1.2rem;
+        padding-top: 1.2rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .block-container {
+        padding-left: 0.85rem;
+        padding-right: 0.85rem;
+        padding-top: 0.8rem;
+    }
+
+    h1 {
+        font-size: 1.8rem !important;
+    }
+
+    h2 {
+        font-size: 1.4rem !important;
+    }
+
+    div[data-testid="stMetric"] {
+        padding: 0.8rem;
+    }
+
+    .stButton > button,
+    .stDownloadButton > button {
+        width: 100%;
+    }
+}
+
+
+/* TraceCircle brand and hero refinement */
+.tc-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1.8rem;
+    padding: 8px 2px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+
+.tc-brand-mark {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #20a875, #106b4b);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 850;
+    letter-spacing: -0.5px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.18);
+}
+
+.tc-brand-name {
+    color: #ffffff;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.6px;
+    line-height: 1.25;
+}
+
+.tc-brand-tagline {
+    color: #c1d2dc;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-top: 3px;
+}
+
+.tc-brand-flow {
+    color: #8fa9b9;
+    font-size: 9px;
+    letter-spacing: 1px;
+    margin-top: 5px;
+}
+
+.tc-brand-flow span {
+    color: #39c28c;
+    padding: 0 3px;
+}
+
+.tc-header {
+    background: linear-gradient(115deg, #ffffff 0%, #f1f8f5 100%);
+    border: 1px solid #e0ebe5;
+    border-radius: 18px;
+    padding: 28px 30px;
+    margin: 4px 0 22px;
+    gap: 18px;
+    box-shadow: 0 5px 20px rgba(24, 54, 42, 0.045);
+}
+
+.tc-hero-eyebrow {
+    color: #16845d;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.7px;
+    margin-bottom: 10px;
+}
+
+.tc-header-content h1 {
+    color: #172b3a;
+    font-size: clamp(25px, 3vw, 36px);
+    font-weight: 800;
+    letter-spacing: -1.25px;
+    line-height: 1.15;
+    max-width: 760px;
+    margin-bottom: 9px;
+}
+
+.tc-header-content p {
+    color: #637582;
+    font-size: 14px;
+    line-height: 1.65;
+    max-width: 700px;
+}
+
+.tc-status-pill {
+    white-space: nowrap;
+    border: 1px solid #cce7d9;
+    background: #eaf7f0;
+    color: #126b4b;
+    border-radius: 30px;
+    padding: 8px 13px;
+    font-size: 11px;
+    font-weight: 750;
+}
+
+@media (max-width: 768px) {
+    .tc-header {
+        padding: 21px 18px;
+        border-radius: 14px;
+    }
+
+    .tc-header-content h1 {
+        font-size: 26px;
+    }
+
+    .tc-status-pill {
+        align-self: flex-start;
+    }
+}
+
+/* =========================================================
+   TRACECIRCLE — SIDEBAR SCROLL & RESPONSIVE FIX
+   ========================================================= */
+
+/* Desktop: keep sidebar full-height and independently scrollable */
+section[data-testid="stSidebar"] {
+    height: 100vh !important;
+    height: 100dvh !important;
+    overflow: hidden !important;
+}
+
+section[data-testid="stSidebar"] > div:first-child {
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #49647b #102438;
+}
+
+/* Ensure sidebar content is not clipped */
+section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
+    min-height: 100% !important;
+    overflow: visible !important;
+}
+
+section[data-testid="stSidebar"] .block-container {
+    padding-bottom: 2rem !important;
+}
+
+/* Component model information */
+.tc-sidebar-heading {
+    line-height: 1.5 !important;
+}
+
+.tc-chip-available,
+.tc-chip-unavailable {
+    max-width: 100%;
+    flex-wrap: wrap;
+}
+
+/* Mobile: use Streamlit's native expandable sidebar drawer */
+@media (max-width: 768px) {
+    section[data-testid="stSidebar"] {
+        width: min(88vw, 340px) !important;
+        min-width: 0 !important;
+        max-width: 88vw !important;
+    }
+
+    section[data-testid="stSidebar"] > div:first-child {
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    section[data-testid="stSidebar"] .block-container {
+        padding: 1rem 0.85rem 2rem !important;
+    }
+
+    .tc-sidebar-heading {
+        margin-top: 1.2rem !important;
+    }
+
+    .tc-chip-available,
+    .tc-chip-unavailable {
+        white-space: normal !important;
+    }
+}
+
+/* TraceCircle sidebar text visibility correction */
+section[data-testid="stSidebar"] .tc-chip-available,
+section[data-testid="stSidebar"] .tc-chip-available *,
+section[data-testid="stSidebar"] .tc-chip-unavailable,
+section[data-testid="stSidebar"] .tc-chip-unavailable * {
+    color: #116149 !important;
+    opacity: 1 !important;
+}
+
+section[data-testid="stSidebar"] .tc-chip-unavailable,
+section[data-testid="stSidebar"] .tc-chip-unavailable * {
+    color: #92400e !important;
+}
+
+section[data-testid="stSidebar"] [data-testid="stExpander"] {
+    background: #1b3349 !important;
+    border: 1px solid #36516a !important;
+}
+
+section[data-testid="stSidebar"] [data-testid="stExpander"] summary,
+section[data-testid="stSidebar"] [data-testid="stExpander"] summary *,
+section[data-testid="stSidebar"] [data-testid="stExpander"] p {
+    color: #f1f5f9 !important;
+    opacity: 1 !important;
+}
+
+section[data-testid="stSidebar"] .tc-sidebar-heading {
+    color: #a9bfd1 !important;
+}
+
+section[data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] * {
+    color: #b8c9d8 !important;
+}
+
+
+/* =========================================================
+   TRACECIRCLE — MOBILE LAYOUT REPAIR
+   Preserve desktop styling; restore native mobile navigation.
+   ========================================================= */
+
+@media screen and (max-width: 768px) {
+
+    /* Restore Streamlit header and its native sidebar toggle */
+    header[data-testid="stHeader"] {
+        display: flex !important;
+        visibility: visible !important;
+        height: 3rem !important;
+        min-height: 3rem !important;
+        background: #f5f8fa !important;
+        z-index: 100002 !important;
+    }
+
+    header[data-testid="stHeader"] button {
+        visibility: visible !important;
+    }
+
+    /* Main application must use the complete viewport */
+    html,
+    body,
+    .stApp,
+    [data-testid="stAppViewContainer"],
+    [data-testid="stMain"],
+    section.main {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        overflow-x: hidden !important;
+        box-sizing: border-box !important;
+    }
+
+    .block-container,
+    [data-testid="stMainBlockContainer"] {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 1rem 0.85rem 2rem !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Let Streamlit manage the sidebar drawer state */
+    section[data-testid="stSidebar"] {
+        width: min(86vw, 320px) !important;
+        min-width: 0 !important;
+        max-width: 86vw !important;
+        height: 100dvh !important;
+        z-index: 100001 !important;
+    }
+
+    section[data-testid="stSidebar"] > div:first-child {
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    section[data-testid="stSidebar"] .block-container {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 1rem 0.85rem 2rem !important;
+    }
+
+    /* Stack every Streamlit column on narrow screens */
+    [data-testid="stHorizontalBlock"] {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 0.85rem !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    [data-testid="stHorizontalBlock"] > [data-testid="column"] {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        flex: 1 1 100% !important;
+        margin-left: 0 !important;
+    }
+
+    /* Prevent cards, images and controls from overflowing */
+    [data-testid="stVerticalBlockBorderWrapper"],
+    [data-testid="stElementContainer"],
+    [data-testid="stImage"],
+    [data-testid="stFileUploader"],
+    .tc-header,
+    .tc-header-content {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    [data-testid="stImage"] img {
+        width: 100% !important;
+        height: auto !important;
+        object-fit: contain !important;
+    }
+
+    .tc-header {
+        padding: 1.25rem 1rem !important;
+        margin-top: 0.25rem !important;
+    }
+
+    .tc-header-content h1 {
+        font-size: clamp(1.55rem, 7vw, 2rem) !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    .tc-header-content p {
+        font-size: 0.9rem !important;
+        line-height: 1.55 !important;
+    }
+
+    .tc-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    input,
+    textarea,
+    [data-baseweb="select"] {
+        max-width: 100% !important;
+    }
+}
+
+/* TRACECIRCLE — CENTERED CONTENT LAYOUT */
+[data-testid="stMainBlockContainer"] {
+    width: 100% !important;
+    max-width: 1040px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    box-sizing: border-box !important;
+}
+
+/* Keep the content column centered without centering paragraph text */
+[data-testid="stMainBlockContainer"] > div {
+    width: 100% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    box-sizing: border-box !important;
+}
+
+/* Consistent full-width widgets and cards */
+[data-testid="stElementContainer"],
+[data-testid="stVerticalBlock"],
+[data-testid="stFileUploader"],
+[data-testid="stSelectbox"],
+[data-testid="stNumberInput"],
+[data-testid="stTextInput"],
+[data-testid="stButton"] {
+    box-sizing: border-box !important;
+    max-width: 100% !important;
+}
+
+/* Mobile: equal side spacing and centered content */
+@media (max-width: 768px) {
+    [data-testid="stMainBlockContainer"] {
+        width: 100% !important;
+        max-width: 560px !important;
+        padding-left: 14px !important;
+        padding-right: 14px !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
+
+    [data-testid="stMainBlockContainer"] > div {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
+
+    [data-testid="stHorizontalBlock"] {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 14px !important;
+    }
+
+    [data-testid="stHorizontalBlock"] > [data-testid="column"] {
+        width: 100% !important;
+        min-width: 0 !important;
+        flex: 1 1 100% !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    [data-testid="stFileUploader"],
+    [data-testid="stSelectbox"],
+    [data-testid="stNumberInput"],
+    [data-testid="stTextInput"],
+    [data-testid="stButton"] {
+        width: 100% !important;
+    }
+
+    [data-testid="stFileUploader"] section {
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+}
+
+/* DESKTOP — RESTORE STREAMLIT HEADER AND SIDEBAR TOGGLE */
+@media screen and (min-width: 769px) {
+    header[data-testid="stHeader"] {
+        display: flex !important;
+        visibility: visible !important;
+        height: 3rem !important;
+        min-height: 3rem !important;
+        background: #f5f8fa !important;
+        z-index: 100002 !important;
+    }
+
+    header[data-testid="stHeader"] button {
+        display: flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+
+    section[data-testid="stSidebar"] {
+        width: 260px !important;
+        min-width: 260px !important;
+    }
+}
+
+/* =========================================================
+   TRACECIRCLE — FINAL RESPONSIVE LAYOUT
+   Desktop / Tablet / Mobile
+   ========================================================= */
+
+/* Global sizing and overflow protection */
+html, body, .stApp {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden !important;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+/* Main dashboard container */
+[data-testid="stMainBlockContainer"] {
+    width: 100% !important;
+    max-width: 1440px !important;
+    margin-inline: auto !important;
+    padding: clamp(16px, 2.5vw, 36px) !important;
+}
+
+/* Desktop header and sidebar */
+@media screen and (min-width: 1025px) {
+    header[data-testid="stHeader"] {
+        display: flex !important;
+        visibility: visible !important;
+        min-height: 3rem !important;
+        background: #f5f8fa !important;
+    }
+
+    section[data-testid="stSidebar"] {
+        width: 260px !important;
+        min-width: 260px !important;
+    }
+}
+
+/* Sidebar styling */
+section[data-testid="stSidebar"] {
+    background: #102438 !important;
+}
+
+section[data-testid="stSidebar"] > div:first-child {
+    height: 100dvh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+}
+
+section[data-testid="stSidebar"] .block-container {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+/* Prevent Streamlit columns and widgets from overflowing */
+[data-testid="stHorizontalBlock"],
+[data-testid="stVerticalBlock"],
+[data-testid="column"],
+[data-testid="stElementContainer"] {
+    min-width: 0 !important;
+    max-width: 100%;
+}
+
+[data-testid="stImage"] img,
+[data-testid="stFileUploader"],
+[data-testid="stFileUploader"] section {
+    max-width: 100% !important;
+}
+
+[data-testid="stFileUploader"] section {
+    width: 100% !important;
+}
+
+/* Hero section */
+.tc-header {
+    width: 100%;
+    max-width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.tc-header-content {
+    min-width: 0;
+    flex: 1 1 300px;
+}
+
+.tc-header-content h1 {
+    overflow-wrap: anywhere;
+}
+
+.tc-header-content p {
+    overflow-wrap: anywhere;
+}
+
+/* KPI cards */
+.tc-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+}
+
+.tc-kpi-card {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.tc-kpi-value {
+    overflow-wrap: anywhere;
+}
+
+/* Tables: scroll inside their own area */
+.tc-table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Charts and images */
+.tc-donut-wrap,
+.tc-image-wrap {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.js-plotly-plot,
+.plotly,
+.svg-container {
+    max-width: 100% !important;
+}
+
+/* Tablet: 769px–1024px */
+@media screen and (min-width: 769px) and (max-width: 1024px) {
+    header[data-testid="stHeader"] {
+        display: flex !important;
+        visibility: visible !important;
+    }
+
+    section[data-testid="stSidebar"] {
+        width: 230px !important;
+        min-width: 230px !important;
+    }
+
+    [data-testid="stMainBlockContainer"] {
+        padding: 22px !important;
+    }
+
+    [data-testid="stHorizontalBlock"] {
+        flex-wrap: wrap !important;
+        gap: 14px !important;
+    }
+
+    [data-testid="stHorizontalBlock"] > [data-testid="column"] {
+        min-width: 0 !important;
+    }
+
+    .tc-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tc-header-content h1 {
+        font-size: clamp(24px, 3vw, 32px) !important;
+    }
+}
+
+/* Mobile: up to 768px */
+@media screen and (max-width: 768px) {
+    header[data-testid="stHeader"] {
+        display: flex !important;
+        visibility: visible !important;
+        height: 3rem !important;
+        min-height: 3rem !important;
+        background: #f5f8fa !important;
+        z-index: 100002 !important;
+    }
+
+    header[data-testid="stHeader"] button {
+        display: flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+
+    [data-testid="stMainBlockContainer"] {
+        width: 100% !important;
+        max-width: 600px !important;
+        margin-inline: auto !important;
+        padding: 14px !important;
+    }
+
+    section[data-testid="stSidebar"] {
+        width: min(86vw, 320px) !important;
+        min-width: 0 !important;
+        max-width: 86vw !important;
+        height: 100dvh !important;
+        z-index: 100001 !important;
+    }
+
+    section[data-testid="stSidebar"] > div:first-child {
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        overflow-y: auto !important;
+    }
+
+    section[data-testid="stSidebar"] .block-container {
+        padding: 16px 14px 28px !important;
+    }
+
+    /* Stack dashboard columns */
+    [data-testid="stHorizontalBlock"] {
+        display: flex !important;
+        flex-direction: column !important;
+        flex-wrap: nowrap !important;
+        align-items: stretch !important;
+        gap: 14px !important;
+        width: 100% !important;
+    }
+
+    [data-testid="stHorizontalBlock"] > [data-testid="column"] {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        flex: 1 1 100% !important;
+        margin: 0 !important;
+    }
+
+    /* Hero */
+    .tc-header {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        padding: 20px 17px !important;
+        gap: 12px !important;
+    }
+
+    .tc-header-content {
+        width: 100% !important;
+    }
+
+    .tc-header-content h1 {
+        font-size: clamp(23px, 6vw, 29px) !important;
+        line-height: 1.2 !important;
+        letter-spacing: -0.7px !important;
+    }
+
+    .tc-header-content p {
+        font-size: 13px !important;
+        line-height: 1.6 !important;
+    }
+
+    .tc-status-pill {
+        align-self: flex-start !important;
+    }
+
+    /* Currency controls */
+    [data-testid="stSelectbox"],
+    [data-testid="stNumberInput"],
+    [data-testid="stTextInput"],
+    [data-testid="stFileUploader"],
+    [data-testid="stButton"],
+    [data-testid="stDownloadButton"] {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    /* KPI cards */
+    .tc-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 9px !important;
+    }
+
+    .tc-kpi-card {
+        padding: 12px !important;
+    }
+
+    .tc-kpi-value {
+        font-size: clamp(15px, 4vw, 19px) !important;
+    }
+
+    /* Upload and buttons */
+    [data-testid="stFileUploader"] section {
+        padding: 12px !important;
+    }
+
+    .stButton > button,
+    .stDownloadButton > button {
+        width: 100% !important;
+        min-height: 42px !important;
+    }
+
+    /* Charts */
+    .tc-donut-wrap {
+        min-height: 260px !important;
+    }
+
+    .tc-donut-wrap .js-plotly-plot,
+    .tc-donut-wrap .plotly,
+    .tc-donut-wrap .svg-container {
+        min-height: 250px !important;
+    }
+
+    /* Prevent long text from breaking layout */
+    h1, h2, h3, p, label, span {
+        overflow-wrap: anywhere;
+    }
+}
+
+/* Very small phones */
+@media screen and (max-width: 380px) {
+    [data-testid="stMainBlockContainer"] {
+        padding: 10px !important;
+    }
+
+    .tc-kpi-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    .tc-header {
+        padding: 16px 13px !important;
+    }
+}

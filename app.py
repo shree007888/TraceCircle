@@ -11,6 +11,7 @@ import easyocr
 import pandas as pd
 import streamlit as st
 import plotly.graph_objects as go
+from tracecircle_detector import detect_components, MODEL_PATH
 
 BASE = Path(__file__).resolve().parent
 PARTS_CSV = BASE / "motherboard_parts.csv"
@@ -222,7 +223,7 @@ def compute_valuation(record, assumptions, weight_kg=None):
     board_name = "Unknown board"
     if record:
         board_name = record.get("name") or record.get("possible_models") or record.get("manufacturer") or "Unknown board"
-        price = parse_price(record.get("price"))
+        price = parse_price(record.get("price_usd") or record.get("price"))
         if price:
             share = assumptions["reuse"]["functional_board_share_of_market_price"]
             reuse_value = price * share
@@ -243,15 +244,123 @@ def compute_valuation(record, assumptions, weight_kg=None):
     }
 
 
-def recommendation(record, match, valuation):
-    lines = []
-    if not match["matched"]:
-        lines.append("Insufficient information: motherboard model could not be identified from the image.")
-        lines.append("Reuse, component harvesting and material recovery potential cannot be assessed reliably.")
-        return "Insufficient information", "Needs manual model identification.", lines
+def recommendation(record, match, valuation, component_analysis=None):
+    """Generate an evidence-based board reuse or recovery recommendation."""
 
-    name = record.get("name") or record.get("possible_models") or record.get("manufacturer") or "Unknown board"
-    price = parse_price(record.get("price"))
+    lines = []
+    detections = (
+        component_analysis.get("detections", [])
+        if isinstance(component_analysis, dict)
+        else []
+    )
+    counts = (
+        component_analysis.get("counts", {})
+        if isinstance(component_analysis, dict)
+        else {}
+    )
+    total = len(detections)
+    average_confidence = (
+        sum(float(item.get("confidence", 0)) for item in detections) / total
+        if total else 0.0
+    )
+
+    # Component classes that may be considered for harvesting assessment.
+    harvestable_classes = {
+        "Resistor", "Capacitor", "Electrolytic Capacitor", "IC",
+        "Inductor", "Diode", "LED", "Transistor", "Oscillator",
+        "Connector", "Switch/Button",
+    }
+    harvestable_count = sum(
+        int(counts.get(name, 0))
+        for name in harvestable_classes
+    )
+
+    # Evidence from the trained detector is useful even when OCR cannot
+    # establish the exact motherboard identity.
+    if total:
+        detected_summary = ", ".join(
+            f"{name}: {count}"
+            for name, count in sorted(
+                counts.items(), key=lambda item: item[1], reverse=True
+            )
+            if count
+        )
+        lines.append(
+            f"YOLO detected {total} components across "
+            f"{len(counts)} component classes."
+        )
+        lines.append(f"Detected components: {detected_summary}.")
+        lines.append(
+            f"Average detection confidence: {average_confidence:.1%}."
+        )
+
+    if not match.get("matched") or not record:
+        if total:
+            lines.append(
+                "Motherboard identity is unconfirmed; no board-specific "
+                "resale value has been assumed."
+            )
+            lines.append(
+                f"{harvestable_count} detections belong to component classes "
+                "that may be considered for harvesting."
+            )
+            lines.append(
+                "Detected components are candidates only. Physical condition, "
+                "desoldering feasibility and electrical functionality must "
+                "be checked before reuse."
+            )
+            lines.append(
+                f"Indicative material recovery value: "
+                f"${valuation['material_value']:.2f}."
+            )
+            lines.append(
+                f"Indicative net recovery value: ${valuation['net_value']:.2f} "
+                "after estimated processing cost; not a guaranteed sale value."
+            )
+
+            if harvestable_count:
+                verdict = "Component harvesting assessment"
+                summary = (
+                    "Board identity could not be confirmed, but the detector "
+                    "found potential component-harvesting candidates. "
+                    "Inspect and test them before reuse."
+                )
+            else:
+                verdict = "Material recovery assessment"
+                summary = (
+                    "Board identity could not be confirmed. Detected objects "
+                    "do not establish reusable components; assess the board "
+                    "for material recovery."
+                )
+
+            return verdict, summary, lines
+
+        lines.append(
+            "No reliable motherboard identity or component detections "
+            "were available for an automated assessment."
+        )
+        lines.append(
+            "Capture a clearer image showing the complete board and its "
+            "component side, then run the analysis again."
+        )
+        lines.append(
+            "Manual inspection is required; no board-specific reuse value "
+            "has been assumed."
+        )
+        return (
+            "Manual inspection required",
+            "There is not enough visual evidence for an automated recovery assessment.",
+            lines,
+        )
+
+    # Board-specific recommendation when OCR has established a reliable match.
+    name = (
+        record.get("name")
+        or record.get("possible_models")
+        or record.get("manufacturer")
+        or "Unknown board"
+    )
+    price = parse_price(record.get("price_usd") or record.get("price"))
     reuse = valuation["reuse_value"]
     material = valuation["material_value"]
     net = valuation["net_value"]
@@ -267,19 +376,64 @@ def recommendation(record, match, valuation):
 
     lines.append(f"Identified board: {name}.")
     lines.append(f"Reuse potential: {reuse_potential}.")
-    lines.append("Component harvesting potential: Moderate (ICs, connectors and power components are typically harvestable; automatic detection unavailable).")
-    lines.append("Material recovery potential: Moderate (copper, aluminum, steel and trace precious metals).")
-    lines.append(f"Net indicative recovery value: ${net:.2f} (reuse ${reuse:.2f} + materials ${material:.2f} - processing ${valuation['processing_cost']:.2f}).")
+
+    if total:
+        lines.append(
+            f"Component harvesting candidates: {harvestable_count} "
+            f"of {total} detections across {len(counts)} classes."
+        )
+        lines.append(
+            "Component functionality must be verified through physical "
+            "inspection and electrical testing."
+        )
+    else:
+        lines.append(
+            "No YOLO component detections were available for this image."
+        )
+
+    lines.append(
+        "Material recovery potential is estimated from the configured "
+        "material composition and metal-price assumptions."
+    )
+    lines.append(
+        f"Net indicative recovery value: ${net:.2f} "
+        f"(reuse ${reuse:.2f} + materials ${material:.2f} "
+        f"- processing ${valuation['processing_cost']:.2f})."
+    )
 
     if reuse_potential == "High":
         verdict = "Reuse recommended"
-        summary = "Board appears to be a current/higher-value model; prioritise functional testing and reuse before recycling."
+        summary = (
+            "The identified board has a higher indicative market value. "
+            "Prioritise functional testing before reuse; recycle if it fails."
+        )
     elif reuse_potential == "Moderate":
         verdict = "Reuse or component harvesting"
-        summary = "Board has moderate market value; consider reuse if functional, otherwise harvest components and recycle the rest."
+        summary = (
+            "The board has moderate indicative market value. Test it for reuse; "
+            "if non-functional, assess components for harvesting."
+        )
+    elif reuse_potential == "Uncertain (no market price data)":
+        verdict = "Market price unavailable — inspection required"
+        summary = (
+            "The board is identified, but reliable market-price data is unavailable. "
+            "Verify its market value and functional condition before deciding "
+            "between reuse, component harvesting and material recovery."
+        )
+        lines.append(
+            "No reliable market-price record is available; low resale value "
+            "must not be inferred from missing data."
+        )
+        lines.append(
+            "Verify the board's market price and functional condition before "
+            "making a final reuse or recycling decision."
+        )
     else:
         verdict = "Recycle / material recovery"
-        summary = "Low market value; material recovery and recycling are the most viable options."
+        summary = (
+            "The available market-price evidence indicates limited reuse value. "
+            "Assess material recovery, while checking components for possible reuse."
+        )
 
     return verdict, summary, lines
 
@@ -364,12 +518,8 @@ def badge(confidence):
 
 
 def check_component_weights():
-    """Return True if trained component weights exist outside venv."""
-    for pattern in ["*.pt", "*.onnx", "*.pth", "*.bin"]:
-        for p in BASE.rglob(pattern):
-            if "venv" not in str(p) and ".cache" not in str(p):
-                return True
-    return False
+    """Return True only when the configured TraceCircle checkpoint exists."""
+    return MODEL_PATH.is_file()
 
 
 def format_currency(value, currency, rate):
@@ -379,46 +529,113 @@ def format_currency(value, currency, rate):
 
 
 def build_pdf_report(analysis, currency, rate):
-    """Try to build a PDF report via reportlab; fall back to plain text."""
+    """Build a recovery report containing identification and YOLO evidence."""
+    from xml.sax.saxutils import escape
+
+    match = analysis.get("match") or {}
+    record = match.get("record") or {}
+    val = analysis.get("valuation") or {}
+    component = analysis.get("component_analysis") or {}
+    detections = component.get("detections", [])
+    counts = component.get("counts", {})
+    total = len(detections)
+
+    average_confidence = (
+        sum(float(item.get("confidence", 0)) for item in detections) / total
+        if total else 0.0
+    )
+
+    def safe(value):
+        return escape(str(value if value is not None else "Not available"))
+
+    report_lines = [
+        "TraceCircle - Recovery Report",
+        "==============================",
+        f"Board: {record.get('name', 'Unknown')}",
+        f"Match status: {match.get('status', 'Not available')}",
+        f"Recommendation: {analysis.get('verdict', 'Not available')}",
+        f"Summary: {analysis.get('summary', 'Not available')}",
+        "",
+        "COMPONENT DETECTION EVIDENCE",
+        f"Total detections: {total}",
+        f"Component classes detected: {len(counts)}",
+        f"Average detection confidence: {average_confidence:.1%}",
+    ]
+
+    if counts:
+        report_lines.append("Detected components:")
+        for name, count in sorted(counts.items(), key=lambda item: item[1], reverse=True):
+            report_lines.append(f"  {name}: {count}")
+    else:
+        report_lines.append("No component detections available.")
+
+    report_lines.extend([
+        "",
+        "DETAILED REASONING",
+        *analysis.get("lines", []),
+        "",
+        "VALUATION",
+        f"Reuse value: {format_currency(float(val.get('reuse_value') or 0), currency, rate)}",
+        f"Material recovery value: {format_currency(float(val.get('material_value') or 0), currency, rate)}",
+        f"Processing cost: {format_currency(float(val.get('processing_cost') or 0), currency, rate)}",
+        f"Net indicative recovery value: {format_currency(float(val.get('net_value') or 0), currency, rate)}",
+        "",
+        "All values are indicative estimates, not guaranteed resale or recovery proceeds.",
+        "Component detection does not establish electrical functionality. Physical inspection and testing are required before reuse.",
+    ])
+
     try:
         from reportlab.lib.pagesizes import letter
         from reportlab.lib.styles import getSampleStyleSheet
+        from reportlab.pdfbase import pdfmetrics
+        from reportlab.pdfbase.ttfonts import TTFont
         from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
+
+        regular_font = Path("/usr/share/fonts/truetype/freefont/FreeSans.ttf")
+        bold_font = Path("/usr/share/fonts/truetype/freefont/FreeSansBold.ttf")
+
+        if not regular_font.is_file() or not bold_font.is_file():
+            raise FileNotFoundError("Unicode FreeSans fonts are unavailable")
+
+        if "TraceCircleFreeSans" not in pdfmetrics.getRegisteredFontNames():
+            pdfmetrics.registerFont(TTFont("TraceCircleFreeSans", str(regular_font)))
+        if "TraceCircleFreeSans-Bold" not in pdfmetrics.getRegisteredFontNames():
+            pdfmetrics.registerFont(TTFont("TraceCircleFreeSans-Bold", str(bold_font)))
+
+        pdfmetrics.registerFontFamily(
+            "TraceCircleFreeSans",
+            normal="TraceCircleFreeSans",
+            bold="TraceCircleFreeSans-Bold",
+            italic="TraceCircleFreeSans",
+            boldItalic="TraceCircleFreeSans-Bold",
+        )
+
         buf = io.BytesIO()
         doc = SimpleDocTemplate(buf, pagesize=letter)
         styles = getSampleStyleSheet()
-        story = []
-        story.append(Paragraph("TraceCircle - Recovery Report", styles["Title"]))
-        story.append(Spacer(1, 12))
-        match = analysis["match"]
-        rec = match.get("record")
-        val = analysis["valuation"]
-        story.append(Paragraph(f"<b>Board:</b> {rec.get('name', 'Unknown') if rec else 'Unknown'}", styles["Normal"]))
-        story.append(Paragraph(f"<b>Match status:</b> {match['status']}", styles["Normal"]))
-        story.append(Paragraph(f"<b>Recommendation:</b> {analysis['verdict']}", styles["Normal"]))
-        story.append(Paragraph(f"<b>Reuse value:</b> {format_currency(val['reuse_value'], currency, rate)}", styles["Normal"]))
-        story.append(Paragraph(f"<b>Material recovery value:</b> {format_currency(val['material_value'], currency, rate)}", styles["Normal"]))
-        story.append(Paragraph(f"<b>Processing cost:</b> {format_currency(val['processing_cost'], currency, rate)}", styles["Normal"]))
-        story.append(Paragraph(f"<b>Net indicative recovery value:</b> {format_currency(val['net_value'], currency, rate)}", styles["Normal"]))
-        story.append(Spacer(1, 12))
-        story.append(Paragraph("All values are indicative estimates based on typical scrap composition and prevailing metal prices.", styles["Normal"]))
+        for style_name in ("Normal", "Title", "Heading2"):
+            styles[style_name].fontName = "TraceCircleFreeSans"
+        story = [
+            Paragraph("TraceCircle - Recovery Report", styles["Title"]),
+            Spacer(1, 12),
+        ]
+
+        for line in report_lines[2:]:
+            if line == "":
+                story.append(Spacer(1, 7))
+            elif line in ("COMPONENT DETECTION EVIDENCE", "DETAILED REASONING", "VALUATION"):
+                story.append(Paragraph(f"<b>{safe(line)}</b>", styles["Heading2"]))
+            elif line.startswith("  "):
+                story.append(Paragraph(f"&nbsp;&nbsp;{safe(line.strip())}", styles["Normal"]))
+            else:
+                story.append(Paragraph(safe(line), styles["Normal"]))
+
         doc.build(story)
         buf.seek(0)
         return buf.read(), "application/pdf"
+
     except Exception:
-        text = (
-            "TraceCircle - Recovery Report\n"
-            "==============================\n"
-            f"Board: {analysis['match'].get('record', {}).get('name', 'Unknown')}\n"
-            f"Match status: {analysis['match']['status']}\n"
-            f"Recommendation: {analysis['verdict']}\n"
-            f"Reuse value: {format_currency(analysis['valuation']['reuse_value'], currency, rate)}\n"
-            f"Material recovery value: {format_currency(analysis['valuation']['material_value'], currency, rate)}\n"
-            f"Processing cost: {format_currency(analysis['valuation']['processing_cost'], currency, rate)}\n"
-            f"Net indicative recovery value: {format_currency(analysis['valuation']['net_value'], currency, rate)}\n"
-            "\nAll values are indicative estimates based on typical scrap composition and prevailing metal prices.\n"
-        )
-        return text.encode("utf-8"), "text/plain"
+        return ("\n".join(report_lines)).encode("utf-8"), "text/plain"
 
 
 # ---------- Page renderers ----------
@@ -427,13 +644,12 @@ def render_sidebar(assumptions, weights_available):
     with st.sidebar:
         st.markdown(
             """
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:1.5rem;">
-                <div style="width:32px;height:32px;background:var(--tc-primary);border-radius:8px;
-                    display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;">TC</div>
-                <div>
-                    <div style="font-size:16px;font-weight:800;letter-spacing:-0.5px;">TraceCircle</div>
-                    <div style="font-size:11px;color:#E8EEF5;letter-spacing:1px;">Turn e-waste into recovered value</div>
-                    <div style="font-size:10px;color:#9FB0C3;letter-spacing:0.5px;">Scan \u2022 Analyze \u2022 Recover</div>
+            <div class="tc-brand">
+                <div class="tc-brand-mark">TC</div>
+                <div class="tc-brand-copy">
+                    <div class="tc-brand-name">TraceCircle</div>
+                    <div class="tc-brand-tagline">E-WASTE ANALYSIS &amp; RECOVERY</div>
+                    <div class="tc-brand-flow">SCAN <span>·</span> ANALYZE <span>·</span> RECOVER</div>
                 </div>
             </div>
             """,
@@ -456,20 +672,24 @@ def render_sidebar(assumptions, weights_available):
 
         st.markdown('<span class="tc-sidebar-heading">Settings</span>', unsafe_allow_html=True)
         weight = st.number_input(
-            "Assumed board weight (kg)",
+            "Estimated board weight (kg)",
             min_value=0.05,
             max_value=5.0,
             value=float(assumptions["board_weight_kg"]),
             step=0.05,
             format="%.2f",
-            label_visibility="collapsed",
+            help="Enter the measured motherboard weight when available.",
+        )
+        st.caption(
+            f"Default: {assumptions['board_weight_kg']:.2f} kg — "
+            "assumed value, not a physical measurement."
         )
         st.session_state.board_weight = weight
 
         st.markdown('<span class="tc-sidebar-heading">Component model</span>', unsafe_allow_html=True)
         if weights_available:
             st.markdown(
-                '<span class="tc-chip-available"><span class="tc-chip-dot" style="background:var(--tc-primary);"></span> Weights loaded</span>',
+                '<span class="tc-chip-available"><span class="tc-chip-dot" style="background:var(--tc-primary);"></span> Checkpoint found</span>',
                 unsafe_allow_html=True,
             )
         else:
@@ -490,10 +710,11 @@ def render_header(currency, rate):
         """
         <div class="tc-header">
             <div class="tc-header-content">
-                <h1>Smart Recovery for a Sustainable Future</h1>
-                <p>Scan a motherboard. Identify it. Decide: reuse, harvest or recycle.</p>
+                <div class="tc-hero-eyebrow">E-WASTE INTELLIGENCE PLATFORM</div>
+                <h1>Discover the value inside electronic waste.</h1>
+                <p>Identify motherboard components, understand material composition and explore indicative recovery value.</p>
             </div>
-            <span class="tc-status-pill"><span class="tc-status-dot"></span> Analysis ready</span>
+            <span class="tc-status-pill"><span class="tc-status-dot"></span> Ready to analyze</span>
         </div>
         """,
         unsafe_allow_html=True,
@@ -740,7 +961,80 @@ def render_component_row(analysis, weights_available):
             with st.expander("Supported classes", expanded=False):
                 st.caption(", ".join(COMPONENT_CLASSES))
         else:
-            st.info("Trained component-detection weights are available. Automatic detection can be enabled by wiring the model into this section.")
+            component_analysis = analysis.get("component_analysis")
+
+            if component_analysis is None:
+                st.warning(
+                    "Component detection could not be completed for this image. "
+                    "OCR and motherboard valuation results remain available."
+                )
+            else:
+                metric_cols = st.columns(3)
+
+                with metric_cols[0]:
+                    st.metric("Total detections", component_analysis["total"])
+
+                with metric_cols[1]:
+                    st.metric(
+                        "Component classes detected",
+                        len(component_analysis["counts"]),
+                    )
+
+                with metric_cols[2]:
+                    detections = component_analysis["detections"]
+                    average_confidence = (
+                        sum(item["confidence"] for item in detections)
+                        / len(detections)
+                        if detections else 0.0
+                    )
+                    st.metric(
+                        "Average confidence",
+                        f"{average_confidence:.1%}",
+                    )
+
+                st.markdown("**Detected component counts**")
+
+                count_table = pd.DataFrame([
+                    {
+                        "Component": class_name,
+                        "Detected": component_analysis["counts"].get(class_name, 0),
+                    }
+                    for class_name in COMPONENT_CLASSES
+                ])
+
+                st.dataframe(
+                    count_table,
+                    hide_index=True,
+                    use_container_width=True,
+                )
+
+                with st.expander("View YOLO annotated image", expanded=True):
+                    st.image(
+                        cv2.cvtColor(
+                            component_analysis["annotated_image"],
+                            cv2.COLOR_BGR2RGB,
+                        ),
+                        caption="Trained YOLO component-detection output",
+                        use_container_width=True,
+                    )
+
+                with st.expander("Individual detection details", expanded=False):
+                    if detections:
+                        details = pd.DataFrame([
+                            {
+                                "Component": item["class_name"],
+                                "Confidence": f'{item["confidence"]:.1%}',
+                                "Bounding box": str(item["box"]),
+                            }
+                            for item in detections
+                        ])
+                        st.dataframe(
+                            details,
+                            hide_index=True,
+                            use_container_width=True,
+                        )
+                    else:
+                        st.caption("No components detected at the current confidence threshold.")
 
     # Action buttons right-aligned
     btn_col1, btn_col2, btn_spacer = st.columns([1, 1, 3])
@@ -788,9 +1082,10 @@ def render_how_it_works():
     )
     steps = [
         ("Upload", "Upload a JPG, JPEG or PNG photograph of a motherboard (max 10 MB)."),
-        ("OCR and board identification", "EasyOCR reads printed codes from the image. Detected codes are matched against the motherboard parts database using exact code matching and fuzzy name matching."),
-        ("Value estimation", "Reuse value is estimated as a share of the board's market price. Material recovery value uses indicative scrap composition (copper, aluminum, steel, gold, silver) and prevailing metal prices. Processing costs are subtracted to give a net indicative recovery value."),
-        ("Recommendation", "Based on the board's market value and estimated recovery potential, the platform suggests reuse, component harvesting, or material recovery."),
+        ("OCR and board identification", "EasyOCR reads visible printed codes. Detected codes are matched against the motherboard parts database using exact code matching and fuzzy name matching."),
+        ("AI component detection", "The trained YOLOv8s object-detection model identifies candidate components such as ICs, capacitors, resistors, diodes and connectors, and reports detection counts and confidence scores."),
+        ("Value estimation", "Reuse value is estimated from available board-market data. Material recovery value uses indicative scrap composition (copper, aluminum, steel and precious-metal estimates) and configured prices. Processing costs are subtracted to calculate net indicative recovery value."),
+        ("Recommendation", "The platform combines board identification, detected component evidence and indicative recovery estimates to suggest reuse, component harvesting or material recovery. Physical inspection and electrical testing are required before reuse."),
     ]
     for i, (title, desc) in enumerate(steps, 1):
         with st.container(border=True):
@@ -874,9 +1169,9 @@ def render_about():
         st.markdown("<div style='font-size:13px;font-weight:700;color:var(--tc-text);margin-bottom:8px;'>Scope</div>", unsafe_allow_html=True)
         st.markdown(
             "<div style='font-size:13px;color:var(--tc-text-secondary);'>"
-            "Supports JPG, JPEG, PNG motherboard images. OCR-based identification using EasyOCR. "
-            "Database matching against ~5,000 motherboard records. Material recovery estimates "
-            "based on indicative scrap composition assumptions."
+            "Supports JPG, JPEG, PNG motherboard images. EasyOCR-based text recognition and "
+            "YOLOv8s-based component detection. Database matching against ~5,000 motherboard "
+            "records. Material recovery estimates use indicative scrap composition assumptions."
             "</div>",
             unsafe_allow_html=True,
         )
@@ -884,11 +1179,11 @@ def render_about():
         st.markdown("<div style='font-size:13px;font-weight:700;color:var(--tc-text);margin-bottom:8px;'>Limitations</div>", unsafe_allow_html=True)
         st.markdown(
             "<div style='font-size:13px;color:var(--tc-text-secondary);'>"
-            "\u2022 All recovery values are indicative estimates, not valuation quotes.<br>"
-            "\u2022 Component detection requires trained weights that are not present in this project.<br>"
-            "\u2022 OCR identification depends on visible printed codes in the image.<br>"
-            "\u2022 Metal composition assumptions are typical values, not measured data.<br>"
-            "\u2022 Runs on CPU; EasyOCR model downloads on first use."
+            "\u2022 All recovery values are indicative estimates, not guaranteed resale quotes.<br>"
+            "\u2022 YOLOv8s detects component candidates; detection does not prove functionality or reusability.<br>"
+            "\u2022 OCR identification depends on visible and readable printed codes.<br>"
+            "\u2022 Metal composition assumptions are estimates, not laboratory measurements.<br>"
+            "\u2022 Inference runs on CPU; first-time EasyOCR setup may require model downloads."
             "</div>",
             unsafe_allow_html=True,
         )
@@ -917,7 +1212,7 @@ def render_contact():
 
 
 def main():
-    st.set_page_config(page_title="TraceCircle", page_icon="\u267b", layout="wide", initial_sidebar_state="expanded")
+    st.set_page_config(page_title="TraceCircle", page_icon="\u267b", layout="wide", initial_sidebar_state="auto")
     inject_css()
 
     parts = load_parts()
@@ -972,14 +1267,26 @@ def main():
                     full_results, crop_results = [], []
                 match = identify_motherboard(full_results + crop_results, parts, board_db)
                 annotated = draw_boxes(image, full_results)
+
+                try:
+                    component_analysis = detect_components(
+                        image,
+                        confidence=0.25,
+                        image_size=1024,
+                    )
+                except Exception as exc:
+                    st.error(f"Component detection failed: {exc}")
+                    component_analysis = None
+
                 valuation = compute_valuation(match.get("record"), assumptions, weight)
-                verdict, summary, lines = recommendation(match.get("record"), match, valuation)
+                verdict, summary, lines = recommendation(match.get("record"), match, valuation, component_analysis)
 
             st.session_state.analysis = {
                 "name": upload_result["name"],
                 "size": upload_result["size"],
                 "image": image,
                 "annotated": annotated,
+                "component_analysis": component_analysis,
                 "match": match,
                 "valuation": valuation,
                 "verdict": verdict,
@@ -1019,8 +1326,6 @@ def main():
             # Row E
             render_component_row(analysis, weights_available)
 
-            # Footer
-            render_footer()
 
     elif page == "How It Works":
         render_how_it_works()
